@@ -10,9 +10,9 @@ const NAV_LINKS = [
   { label: 'About', href: '/about' },
 ]
 
-const linkClass = `${display} text-[15px] tracking-[0.1em] uppercase text-[#9A9DA6] hover:text-white transition-colors duration-300 focus-visible:outline-none focus-visible:text-white`
+const linkClass = `${display} text-[15px] tracking-widest uppercase text-[#9A9DA6] hover:text-white transition-colors duration-300 focus-visible:outline-none focus-visible:text-white`
 
-const ctaClass = `${display} text-[15px] tracking-[0.1em] uppercase group relative inline-flex items-center justify-center overflow-hidden rounded-md border border-[#2A2D33] bg-black/30 text-[#ECEDF1] backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:border-[#12A2EA] focus-visible:outline-none`
+const ctaClass = `${display} text-[15px] tracking-widest uppercase group relative inline-flex items-center justify-center overflow-hidden rounded-md border border-[#2A2D33] bg-black/30 text-[#ECEDF1] backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:border-[#12A2EA] focus-visible:outline-none`
 
 const CtaSweep: React.FC = () => (
   <span
@@ -114,6 +114,15 @@ const FOOTER_NAV = [
   { label: 'Framework', href: '/framework' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/bini-cooperation/' },
+]
+
+const FOOTER_SERVICES = [
+  'Business Consulting',
+  'Marketing Strategy',
+  'Social Media Marketing',
+  'Marketing Campaigns',
+  'Digital Solutions',
 ]
 
 const footerLink = `${display} text-[15px] tracking-[0.03em] text-[#9A9DA6] hover:text-white transition-colors duration-300`
@@ -127,14 +136,10 @@ export const Footer: React.FC = () => {
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
         <div className="col-span-2 md:col-span-1">
           <div className="mb-6 flex items-center">
-            <img
-              src="/logo.svg"
-              alt="Bini Cooperations Logo"
-              className="h-12 w-auto object-contain"
-            />
+            <img src="/logo.svg" alt="Bini Cooperations Logo" className="h-12 w-auto object-contain" />
           </div>
           <p className="text-[#9A9DA6] text-[15px] tracking-[0.03em] max-w-xs leading-relaxed">
-            Building software, products, and technology for what's next.
+            Consulting, marketing and digital solutions to help your business grow.
           </p>
         </div>
 
@@ -143,7 +148,11 @@ export const Footer: React.FC = () => {
           <ul className="flex flex-col gap-3">
             {FOOTER_NAV.map((l) => (
               <li key={l.label}>
-                <a href={l.href} className={footerLink}>
+                <a
+                  href={l.href}
+                  className={footerLink}
+                  {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
                   {l.label}
                 </a>
               </li>
@@ -152,46 +161,23 @@ export const Footer: React.FC = () => {
         </div>
 
         <div>
-          <div className={footerHeading}>Resources</div>
+          <div className={footerHeading}>Services</div>
           <ul className="flex flex-col gap-3">
-            <li>
-              <a
-                href="https://bini.js.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={footerLink}
-              >
-                Documentation
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://github.com/Binidu01/bini-cli"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={footerLink}
-              >
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://www.linkedin.com/company/bini-cooperation/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={footerLink}
-              >
-                LinkedIn
-              </a>
-            </li>
+            {FOOTER_SERVICES.map((s) => (
+              <li key={s}>
+                <a href="/services" className={footerLink}>
+                  {s}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <div className={footerHeading}>Contact</div>
           <div className="flex flex-col gap-3">
-            <a href="mailto:binicooperations@gmail.com" className={`flex items-center gap-2 ${footerLink}`}>
-              <Mail size={14} className="text-[#12A2EA]" />
+            <a href="mailto:binicooperations@gmail.com" className={`flex items-center gap-2 break-all ${footerLink}`}>
+              <Mail size={14} className="shrink-0 text-[#12A2EA]" />
               binicooperations@gmail.com
             </a>
             <a

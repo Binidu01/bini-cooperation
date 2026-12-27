@@ -1,4 +1,9 @@
 {
   "buildCommand": "pnpm run build",
-  "rewrites": []
+  "rewrites": [
+    {
+      "source": "/((?!.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/200.html"
+    }
+  ]
 }

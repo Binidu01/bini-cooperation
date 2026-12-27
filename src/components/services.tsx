@@ -2,269 +2,134 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { pinProgress, onFrame } from "../lib/scroll";
 import { Icon, display, sub } from "./ui";
 
-export type VisualKind = "web" | "systems" | "product" | "design" | "engineering";
+export type VisualKind = "consulting" | "strategy" | "social" | "advertising" | "digital";
 
 const services = {
   heading: "What we do",
-  intro: "Every engagement starts with a specific operational need. We design and build the technology around it.",
+  intro: "We start by understanding your business. Then we plan the right moves and put you in front of people.",
   items: [
-    { kind: "product", title: "Custom Software", body: "Purpose-built software, systems, and digital products designed around your specific business requirements." },
-    { kind: "web", title: "Web Applications", body: "Modern web applications and customer platforms built for performance, usability, and scalability." },
-    { kind: "systems", title: "Business Systems", body: "Automation, internal platforms, and modernization of legacy workflows, so your teams operate more efficiently." },
-    { kind: "design", title: "Product Design", body: "User experiences shaped around the needs of your users and your business objectives." },
-    { kind: "engineering", title: "Software Engineering", body: "Architecture, development, integration, optimization, testing, and delivery." },
+    { kind: "consulting", title: "Business Consulting", body: "We look at how your business works today and help you decide what to improve first." },
+    { kind: "strategy", title: "Marketing Strategy", body: "A clear plan for who to reach, what to say, and where to say it." },
+    { kind: "social", title: "Social Media Marketing", body: "We run your social media so your business stays visible." },
+    { kind: "advertising", title: "Marketing Campaigns", body: "Campaigns planned around your goals to help you reach more customers." },
+    { kind: "digital", title: "Digital Solutions", body: "The digital tools behind your marketing, so you can run your business more simply." },
   ] as { kind: VisualKind; title: string; body: string }[],
   cta: { label: "View all services", href: "/services" },
 };
 
-const ACC = "#3FA9F5";
-const FRAME = "#2F3238";
-const SKEL = "#17191D";
-const MUTED = "#6B6E78";
-const MONO = { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" } as const;
+const BLUE = "#2997FF";
+const LINE = "#24272E";
+const WHITE = "#F5F5F7";
+const GREY = "#8A8D96";
 
-function Lbl({
-  x,
-  y,
-  children,
-  fill = ACC,
-  anchor = "start",
-}: {
-  x: number;
-  y: number;
-  children: ReactNode;
-  fill?: string;
-  anchor?: "start" | "middle" | "end";
-}) {
-  return (
-    <text x={x} y={y} fill={fill} fontSize="8" letterSpacing="0.9" textAnchor={anchor} style={MONO}>
-      {children}
-    </text>
-  );
-}
-
-const Bar = ({ x, y, w, c = SKEL, h = 4 }: { x: number; y: number; w: number; c?: string; h?: number }) => (
-  <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={c} />
+const T = ({ x, y, children, s = 10, c = WHITE, a = "start", w = 400 }: { x: number; y: number; children: ReactNode; s?: number; c?: string; a?: "start" | "middle" | "end"; w?: number }) => (
+  <text x={x} y={y} fill={c} fontSize={s} fontWeight={w} textAnchor={a} style={{ fontFamily: "inherit" }}>
+    {children}
+  </text>
 );
-const Dots = ({ x, y }: { x: number; y: number }) => (
-  <g fill={FRAME}>
-    <circle cx={x} cy={y} r="1.7" />
-    <circle cx={x + 7} cy={y} r="1.7" />
-    <circle cx={x + 14} cy={y} r="1.7" />
+
+const R = ({ x, y, w, h, f = "#16181D", r = 6, s }: { x: number; y: number; w: number; h: number; f?: string; r?: number; s?: string }) => (
+  <rect x={x} y={y} width={w} height={h} rx={r} fill={f} stroke={s} />
+);
+
+// every card: one main document and one takeaway in front of it
+const Sheet = ({ title, note, label, takeaway, children }: { title: string; note: string; label: string; takeaway: string; children: ReactNode }) => (
+  <g>
+    <R x={22} y={40} w={256} h={286} r={14} f="#0C0D10" s={LINE} />
+    <T x={40} y={70} s={14} w={600}>{title}</T>
+    <T x={40} y={86} s={9} c={GREY}>{note}</T>
+    <path d="M22 100H278" stroke={LINE} />
+    {children}
+    <R x={44} y={302} w={234} h={58} r={12} f="#15171C" s="#343842" />
+    <R x={58} y={316} w={3} h={30} r={1.5} f={BLUE} />
+    <T x={72} y={327} s={9} c={GREY}>{label}</T>
+    <T x={72} y={343} s={11} w={600}>{takeaway}</T>
   </g>
 );
-const Tick = ({ x, y }: { x: number; y: number }) => (
-  <path d={`M${x} ${y} l2 2.2 l3.6 -4.4`} fill="none" stroke="#12A2EA" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-);
-const Arrow = ({ x, y, dir }: { x: number; y: number; dir: "down" | "right" }) => (
-  <path
-    d={dir === "down" ? `M${x - 3} ${y - 4} L${x} ${y} L${x + 3} ${y - 4}` : `M${x - 4} ${y - 3} L${x} ${y} L${x - 4} ${y + 3}`}
-    fill="none"
-    stroke="#12A2EA"
-    strokeWidth="1.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  />
-);
-
-const NODE_ICONS: Record<string, string> = {
-  cart: "M3 4h2l2.4 11h10.2l2-8H6.5|M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2|M17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2",
-  box: "M21 8l-9-5-9 5v8l9 5 9-5z|M3 8l9 5 9-5|M12 13v8",
-  receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2z|M9 8h6|M9 12h6",
-  chart: "M4 20V11|M10 20V4|M16 20v-7|M22 20H2",
-};
 
 export function Visual({ kind, id }: { kind: VisualKind; id: string }) {
   return (
     <svg viewBox="0 0 300 400" className="size-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
-      <defs>
-        <pattern id={`grid-${id}`} width="25" height="25" patternUnits="userSpaceOnUse">
-          <path d="M25 0H0V25" fill="none" stroke="#121418" strokeWidth="1" />
-        </pattern>
-        <pattern id={`dots-${id}`} width="4.5" height="4.5" patternUnits="userSpaceOnUse">
-          <circle cx="1.2" cy="1.2" r="0.9" fill="#3A3D45" />
-        </pattern>
-      </defs>
-      <rect width="300" height="400" fill="#000" />
-      <rect width="300" height="400" fill={`url(#grid-${id})`} />
-
-      {kind === "web" && (
-        <g>
-          <rect x="60" y="70" width="190" height="120" rx="4" fill="#000" stroke={FRAME} />
-          <path d="M60 86 H250" stroke={FRAME} />
-          <Dots x={68} y={78} />
-          <Lbl x={244} y={80} anchor="end">1440PX</Lbl>
-          <rect x="100" y="96" width="68" height="40" rx="2" fill={`url(#dots-${id})`} />
-          <rect x="174" y="96" width="68" height="40" rx="2" fill={SKEL} />
-          <rect x="174" y="142" width="68" height="40" rx="2" fill={SKEL} />
-
-          <rect x="36" y="150" width="120" height="110" rx="4" fill="#000" stroke={FRAME} />
-          <path d="M36 166 H156" stroke={FRAME} />
-          <Dots x={44} y={158} />
-          <Lbl x={150} y={160} anchor="end">768PX</Lbl>
-          <rect x="46" y="176" width="48" height="32" rx="2" fill={SKEL} />
-          <rect x="100" y="176" width="48" height="32" rx="2" fill={SKEL} />
-          <rect x="46" y="214" width="102" height="36" rx="2" fill={`url(#dots-${id})`} />
-
-          <rect x="20" y="232" width="66" height="108" rx="4" fill="#000" stroke={FRAME} />
-          <Lbl x={80} y={245} anchor="end">375PX</Lbl>
-          <rect x="28" y="254" width="50" height="26" rx="2" fill={SKEL} />
-          <rect x="28" y="286" width="50" height="26" rx="2" fill={SKEL} />
-          <rect x="28" y="318" width="50" height="14" rx="2" fill={SKEL} />
-
-        </g>
-      )}
-
-      {kind === "systems" && (
-        <g>
-          <g fill="none" stroke="#12A2EA" strokeDasharray="3 3">
-            <path d="M76 104 V130 H116 V154" />
-            <path d="M224 104 V130 H184 V154" />
-            <path d="M116 246 V270 H76 V294" />
-            <path d="M184 246 V270 H224 V294" />
-          </g>
-          <Arrow x={116} y={156} dir="down" />
-          <Arrow x={184} y={156} dir="down" />
-          <Arrow x={76} y={296} dir="down" />
-          <Arrow x={224} y={296} dir="down" />
-
-          {[
-            [24, 60, "ORDERS", "cart"],
-            [172, 60, "STOCK", "box"],
-            [24, 296, "BILLING", "receipt"],
-            [172, 296, "REPORTS", "chart"],
-          ].map(([x, y, t, ic]) => (
-            <g key={t as string}>
-              <rect x={x as number} y={y as number} width="104" height="44" rx="5" fill="#000" stroke={FRAME} />
-              <rect x={(x as number) + 10} y={(y as number) + 12} width="20" height="20" rx="5" fill="#0B0C0E" stroke={FRAME} />
-              <g
-                transform={`translate(${(x as number) + 11.6} ${(y as number) + 13.6}) scale(0.7)`}
-                fill="none"
-                stroke="#9A9DA6"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                {NODE_ICONS[ic as string].split("|").map((d) => (
-                  <path key={d} d={d} />
-                ))}
-              </g>
-              <Lbl x={(x as number) + 38} y={(y as number) + 21} fill="#C9CCD4">{t as string}</Lbl>
-              <Bar x={(x as number) + 38} y={(y as number) + 28} w={44} c="#23262C" h={3} />
+      {kind === "consulting" && (
+        <Sheet title="Business review" note="Where to improve first" label="Recommendation" takeaway="Start with customer follow-up">
+          {([["Customer follow-up", "High"], ["Sales process", "High"], ["Online presence", "Medium"], ["Pricing", "Low"]] as const).map(([name, level], n) => (
+            <g key={name}>
+              <T x={40} y={130 + n * 44} s={11}>{name}</T>
+              <R x={212} y={117 + n * 44} w={50} h={19} r={9.5} f={level === "High" ? "#10263F" : "#181A20"} />
+              <T x={237} y={130 + n * 44} s={9} a="middle" c={level === "High" ? BLUE : GREY}>{level}</T>
+              <path d={`M40 ${146 + n * 44}H262`} stroke={LINE} />
             </g>
           ))}
-
-          <rect x="84" y="156" width="132" height="90" rx="5" fill="#000" stroke="#3A3D45" />
-          <path d="M84 172 H216" stroke={FRAME} />
-          <Dots x={93} y={164} />
-          <Lbl x={208} y={167} anchor="end" fill="#ECEDF1">SYSTEM</Lbl>
-          {[10, 16, 12, 22, 30].map((h, n) => (
-            <rect key={n} x={96 + n * 14} y={234 - h} width="8" height={h} rx="1.5" fill={n === 4 ? "#12A2EA" : "#23262C"} />
-          ))}
-          <path d="M96 214 L110 208 L124 211 L138 200 L152 192" fill="none" stroke="#3A3D45" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-          <Bar x={172} y={184} w={32} c="#C9CCD4" h={4} />
-          <Bar x={172} y={194} w={24} c="#23262C" h={3} />
-          <Bar x={172} y={202} w={30} c="#23262C" h={3} />
-          <rect x="172" y="218" width="34" height="12" rx="6" fill="none" stroke="#12A2EA" />
-          <circle cx="180" cy="224" r="2" fill="#12A2EA" />
-          <Bar x={186} y={222.5} w={14} c="#23262C" h={3} />
-        </g>
+        </Sheet>
       )}
 
-      {kind === "product" && (
-        <g>
-          <g fill="#2F3238">
-            <rect x="87" y="110" width="3" height="14" rx="1.5" />
-            <rect x="87" y="136" width="3" height="24" rx="1.5" />
-            <rect x="87" y="166" width="3" height="24" rx="1.5" />
-            <rect x="210" y="140" width="3" height="40" rx="1.5" />
-          </g>
-          <rect x="90" y="70" width="120" height="260" rx="24" fill="#000" stroke="#3A3D45" />
-          <rect x="95" y="75" width="110" height="250" rx="19" fill="#000" stroke="#1B1D22" />
-          <rect x="138" y="81" width="24" height="7" rx="3.5" fill="#0B0C0E" stroke={FRAME} />
-          <Bar x={104} y={83} w={14} c="#8E9199" h={3} />
-          <g fill="#8E9199">
-            <rect x="172" y="86" width="2.5" height="3" />
-            <rect x="176" y="84.5" width="2.5" height="4.5" />
-            <rect x="180" y="83" width="2.5" height="6" />
-          </g>
-          <rect x="186" y="83" width="12" height="6" rx="2" fill="none" stroke="#8E9199" />
-          <rect x="188" y="85" width="6" height="2" rx="1" fill="#8E9199" />
-          <circle cx="111" cy="108" r="7" fill="#000" stroke={FRAME} />
-          <Bar x={123} y={103} w={40} c="#C9CCD4" h={4} />
-          <Bar x={123} y={111} w={26} c="#23262C" h={3} />
-          <circle cx="193" cy="108" r="6" fill="none" stroke={FRAME} />
-          <rect x="103" y="126" width="94" height="70" rx="8" fill="#000" stroke={FRAME} />
-          <Bar x={111} y={134} w={30} c="#23262C" h={3} />
-          <Bar x={111} y={143} w={44} c="#ECEDF1" h={6} />
-          <path d="M111 186 C 127 178, 135 182, 148 170 S 172 160, 189 148" fill="none" stroke="#12A2EA" strokeWidth="1.6" strokeLinecap="round" />
-          <circle cx="189" cy="148" r="2.2" fill="#12A2EA" />
-          <rect x="103" y="206" width="28" height="10" rx="5" fill="none" stroke="#12A2EA" />
-          <rect x="135" y="206" width="28" height="10" rx="5" fill="none" stroke={FRAME} />
-          <rect x="167" y="206" width="28" height="10" rx="5" fill="none" stroke={FRAME} />
-          {[0, 1, 2].map((n) => (
-            <g key={n}>
-              <circle cx="112" cy={234 + n * 25} r="7" fill="#000" stroke={FRAME} />
-              <Bar x={126} y={229 + n * 25} w={[52, 44, 46][n]} c="#C9CCD4" h={3.5} />
-              <Bar x={126} y={236 + n * 25} w={30} c="#23262C" h={3} />
-              <Bar x={178} y={231 + n * 25} w={16} c="#3A3D45" h={4} />
+      {kind === "strategy" && (
+        <Sheet title="Marketing plan" note="An example roadmap" label="Goal" takeaway="More enquiries from the right people">
+          {["Month 1", "Month 2", "Month 3"].map((m, n) => (
+            <g key={m}>
+              <T x={118 + n * 52} y={120} s={9} c={GREY}>{m}</T>
+              <path d={`M${114 + n * 52} 128V284`} stroke={LINE} />
             </g>
           ))}
-          <rect x="140" y="318" width="20" height="3" rx="1.5" fill="#3A3D45" />
-          <path d="M87 205 H76" stroke={FRAME} />
-          <Lbl x={74} y={208} anchor="end">ONBOARDING</Lbl>
-          <path d="M213 215 H224" stroke={FRAME} />
-          <Lbl x={226} y={218}>ANALYTICS</Lbl>
-        </g>
-      )}
-
-      {kind === "design" && (
-        <g>
-          <Lbl x={26} y={80} fill={MUTED}>WIREFRAME</Lbl>
-          <rect x="26" y="90" width="104" height="150" rx="3" fill="#000" stroke={FRAME} strokeDasharray="3 3" />
-          <rect x="36" y="100" width="84" height="46" fill="none" stroke={FRAME} strokeDasharray="2 3" />
-          <path d="M36 100 L120 146 M120 100 L36 146" stroke={FRAME} />
-          <Bar x={36} y={158} w={60} c="#23262C" />
-          <Bar x={36} y={168} w={84} c={SKEL} />
-          <Bar x={36} y={176} w={70} c={SKEL} />
-          <rect x="36" y="196" width="40" height="14" rx="2" fill="none" stroke={FRAME} strokeDasharray="2 3" />
-          <path d="M134 165 H164" stroke="#12A2EA" strokeDasharray="3 3" />
-          <Arrow x={166} y={165} dir="right" />
-
-          <Lbl x={170} y={80}>FINAL UI</Lbl>
-          <rect x="170" y="90" width="104" height="150" rx="3" fill="#000" stroke={FRAME} />
-          <rect x="180" y="100" width="84" height="46" rx="2" fill={`url(#dots-${id})`} />
-          <Bar x={180} y={158} w={60} c="#C9CCD4" h={5} />
-          <Bar x={180} y={168} w={84} c="#23262C" />
-          <Bar x={180} y={176} w={70} c="#23262C" />
-          <rect x="180" y="196" width="40" height="14" rx="3" fill="#12A2EA" />
-
-          <Lbl x={26} y={296} fill={MUTED}>DESIGN TOKENS</Lbl>
-          {["#12A2EA", "#ECEDF1", "#3A3D45", "#17191D"].map((c, n) => (
-            <rect key={c} x={26 + n * 26} y="304" width="18" height="18" rx="3" fill={c} stroke={FRAME} />
-          ))}
-          <text x="158" y="320" fill="#ECEDF1" fontSize="20" style={MONO}>Aa</text>
-        </g>
-      )}
-
-      {kind === "engineering" && (
-        <g>
-          {["CLIENT", "API GATEWAY", "SERVICES", "DATABASE"].map((t, n) => (
-            <g key={t}>
-              <rect x="40" y={56 + n * 64} width="220" height="42" rx="4" fill="#000" stroke={FRAME} />
-              <Lbl x={52} y={80 + n * 64} fill="#C9CCD4">{t}</Lbl>
-              {[0, 1, 2].map((m) => (
-                <rect key={m} x={196 + m * 18} y={70 + n * 64} width="12" height="14" rx="2" fill="none" stroke={FRAME} />
-              ))}
-              {n < 3 && (
-                <g>
-                  <path d={`M150 ${98 + n * 64} V${118 + n * 64}`} stroke="#12A2EA" strokeDasharray="3 3" fill="none" />
-                  <Arrow x={150} y={120 + n * 64} dir="down" />
-                </g>
-              )}
+          {([["Research", 114, 44], ["Message", 140, 56], ["Campaigns", 170, 92], ["Review", 222, 40]] as const).map(([name, x, w], n) => (
+            <g key={name}>
+              <T x={40} y={151 + n * 38} s={10}>{name}</T>
+              <R x={x} y={139 + n * 38} w={w} h={17} r={5} f={n === 2 ? BLUE : "#2A2E37"} />
             </g>
           ))}
-        </g>
+        </Sheet>
+      )}
+
+      {kind === "digital" && (
+        <Sheet title="Your website" note="Where customers reach you" label="Result" takeaway="Enquiries in one place">
+          <R x={40} y={116} w={220} h={168} r={8} f="#111318" s={LINE} />
+          <path d="M40 136H260" stroke={LINE} />
+          <circle cx="52" cy="126" r="2.5" fill={GREY} />
+          <circle cx="61" cy="126" r="2.5" fill={GREY} />
+          <T x={54} y={160} s={12} w={600}>Your business</T>
+          <R x={54} y={172} w={120} h={6} r={3} f="#2A2E37" />
+          <R x={54} y={188} w={62} h={20} r={5} f={BLUE} />
+          <T x={85} y={201} s={9} a="middle">Contact</T>
+          {[54, 122, 190].map((x) => (
+            <R key={x} x={x} y={224} w={56} h={46} f="#1B1E24" />
+          ))}
+        </Sheet>
+      )}
+
+      {kind === "social" && (
+        <Sheet title="Content calendar" note="This week" label="Aim" takeaway="Stay visible to customers">
+          {([["Mon", "Customer story", "Posted"], ["Wed", "Product tip", "Scheduled"], ["Fri", "Weekend offer", "Draft"]] as const).map(([day, post, state], n) => (
+            <g key={day}>
+              <R x={36} y={112 + n * 58} w={228} h={50} r={9} />
+              <R x={44} y={120 + n * 58} w={34} h={34} f={n === 0 ? "#10263F" : "#22252C"} />
+              <T x={61} y={141 + n * 58} s={10} a="middle" c={n === 0 ? BLUE : WHITE}>{day}</T>
+              <T x={88} y={134 + n * 58} s={11} w={600}>{post}</T>
+              <T x={88} y={150 + n * 58} s={9} c={n === 0 ? BLUE : GREY}>{state}</T>
+            </g>
+          ))}
+        </Sheet>
+      )}
+
+      {kind === "advertising" && (
+        <Sheet title="Campaign report" note="Enquiries over four weeks" label="Next move" takeaway="Put budget behind the best advert">
+          <defs>
+            <linearGradient id={`fill-${id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor={BLUE} stopOpacity="0.3" />
+              <stop offset="1" stopColor={BLUE} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M40 128H260M40 160H260M40 192H260" stroke={LINE} />
+          <path d="M40 186C70 180 86 164 110 168S150 154 176 146S224 138 260 116V192H40Z" fill={`url(#fill-${id})`} />
+          <path d="M40 186C70 180 86 164 110 168S150 154 176 146S224 138 260 116" fill="none" stroke={BLUE} strokeWidth="2" />
+          <circle cx="260" cy="116" r="3.5" fill={WHITE} />
+          {([["Advert A", 130], ["Advert B", 92], ["Advert C", 56]] as const).map(([name, w], n) => (
+            <g key={name}>
+              <T x={40} y={222 + n * 27} s={10} c={GREY}>{name}</T>
+              <R x={100} y={214 + n * 27} w={160} h={8} r={4} f="#1B1E24" />
+              <R x={100} y={214 + n * 27} w={w} h={8} r={4} f={n === 0 ? BLUE : "#4A4F5A"} />
+            </g>
+          ))}
+        </Sheet>
       )}
     </svg>
   );
@@ -309,28 +174,22 @@ export function Services() {
   }, []);
 
   return (
-    <section
-      id="services"
-      ref={rootRef}
-      aria-label="Services"
-      className="svc relative bg-black"
-    >
+    <section id="services" ref={rootRef} aria-label="Services" className="svc relative bg-black">
       <div className="svc-stage">
         <div className="svc-intro">
-          <h2
-            className={`${display} text-[clamp(2.25rem,4.4vw,4.25rem)] font-semibold leading-[1.08] tracking-[0.01em] bg-linear-to-b from-white via-[#D8DAE0] to-[#A3A6B0] bg-clip-text text-transparent`}
-          >
+          <h2 className={`${display} text-[clamp(2.25rem,4.4vw,4.25rem)] font-semibold leading-[1.08] tracking-[0.01em] bg-linear-to-b from-white via-[#D8DAE0] to-[#A3A6B0] bg-clip-text text-transparent`}>
             {services.heading}
           </h2>
-          <p className={`${sub} mt-6 max-w-sm text-[18px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>
-            {services.intro}
-          </p>
+          <p className={`${sub} mt-6 max-w-sm text-[18px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>{services.intro}</p>
           <a
             href={services.cta.href}
-            className={`${sub} mt-8 inline-flex w-fit items-center gap-2 rounded-md border border-[#2A2D33] bg-black/30 px-5 py-2.5 text-[14px] uppercase tracking-widest text-[#ECEDF1] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white`}
+            className="font-sub font-medium text-[15px] tracking-widest uppercase group relative mt-8 inline-flex w-fit items-center justify-center overflow-hidden rounded-md border border-[#2A2D33] bg-black/30 px-5 py-2 text-[#ECEDF1] backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:border-[#12A2EA] focus-visible:outline-none"
           >
-            {services.cta.label}
-            <Icon name="arrow" className="size-4" />
+            <span aria-hidden="true" className="absolute inset-0 h-full w-full -translate-x-full bg-linear-to-r from-[#12A2EA]/0 via-[#12A2EA]/10 to-[#12A2EA]/0 transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              {services.cta.label}
+              <Icon name="arrow" className="size-4" />
+            </span>
           </a>
         </div>
 
@@ -365,7 +224,6 @@ export function Services() {
             @media (min-width: 768px) {
               .svc-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; padding: 5rem 0 2rem; }
               .svc-intro { position: absolute; z-index: 10; top: 0; bottom: 0; left: 0; width: min(36vw, 540px); margin: 0; justify-content: center; padding: 5rem 3rem 2rem max(2rem, 4vw); background: linear-gradient(90deg, #000 80%, rgba(0,0,0,0)); }
-              .svc-progress { display: flex; }
               .svc-track { display: flex; gap: 2rem; width: max-content; margin-left: min(36vw, 540px); padding-right: 6vw; will-change: transform; }
               .svc-card { flex: none; --ih: min(52svh, 440px); width: calc(var(--ih) * 0.75 + 20px); }
               .svc-media { height: var(--ih); aspect-ratio: auto; }

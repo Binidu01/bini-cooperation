@@ -106,13 +106,18 @@ export default defineConfig(async ({ mode, isSsrBuild }): Promise<UserConfig> =>
       },
     },
 
+    dev: {
+      sourcemap: {
+        css: true,
+      },
+    },
+
     resolve: {
       alias: { '@': '/src' },
     },
 
     css: {
       modules: { localsConvention: 'camelCase' },
-      devSourcemap: true,
     },
 
     optimizeDeps: {

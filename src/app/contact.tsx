@@ -6,7 +6,7 @@ import { startScroll } from "../lib/scroll";
 
 const intro = {
   heading: "Contact us",
-  body: "Tell us what you want to build or the problem you want to solve, and we'll get back to you.",
+  body: "Tell us about your business and where you want to go. We’ll get back to you.",
 };
 
 const email = "binicooperations@gmail.com";
@@ -15,16 +15,10 @@ const channels = [
   { label: "Email", value: email, href: `mailto:${email}`, external: false },
   { label: "WhatsApp", value: "+94 70 385 0455", href: "https://wa.me/94703850455", external: true },
   { label: "Phone", value: "+94 78 729 6686", href: "tel:+94787296686", external: false },
-  {
-    label: "LinkedIn",
-    value: "Bini Cooperations",
-    href: "https://www.linkedin.com/company/bini-cooperation/",
-    external: true,
-  },
+  { label: "LinkedIn", value: "Bini Cooperation", href: "https://www.linkedin.com/company/bini-cooperation/", external: true },
 ];
 
-const gradientText =
-  "bg-linear-to-b from-white via-[#D8DAE0] to-[#A3A6B0] bg-clip-text text-transparent";
+const gradientText = "bg-linear-to-b from-white via-[#D8DAE0] to-[#A3A6B0] bg-clip-text text-transparent";
 
 const fieldClass = `${sub} w-full rounded-md border border-[#23262C] bg-white/2 px-4 py-3 text-[17px] tracking-[0.02em] text-[#ECEDF1] placeholder:text-[#6B6E78] transition-colors duration-300 hover:border-[#2A2D33] focus:border-[#12A2EA] focus:outline-none`;
 
@@ -35,16 +29,12 @@ function Intro() {
     <section aria-label="Contact" className="relative bg-black px-5 pt-40 pb-16 sm:px-8 md:pt-48 md:pb-24">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <h1
-            className={`${display} max-w-4xl text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-[0.01em] text-balance ${gradientText}`}
-          >
+          <h1 className={`${display} max-w-4xl text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-[0.01em] text-balance ${gradientText}`}>
             {intro.heading}
           </h1>
         </Reveal>
         <Reveal delay={120}>
-          <p className={`${sub} mt-6 max-w-2xl text-[19px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>
-            {intro.body}
-          </p>
+          <p className={`${sub} mt-6 max-w-2xl text-[19px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>{intro.body}</p>
         </Reveal>
       </div>
     </section>
@@ -60,7 +50,7 @@ function Channels() {
           <a
             href={c.href}
             {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className={`${display} mt-1 inline-block break-all text-[20px] font-medium leading-snug tracking-[0.01em] text-[#ECEDF1] transition-colors duration-300 hover:text-[#1DC4EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]`}
+            className={`${display} mt-1 inline-block break-all text-[20px] font-medium leading-snug tracking-[0.01em] text-[#ECEDF1] transition-colors duration-300 hover:text-[#12A2EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]`}
           >
             {c.value}
           </a>
@@ -86,59 +76,28 @@ function ContactForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-8">
       <div className="grid gap-8 sm:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <label htmlFor="contact-name" className={labelClass}>
-            Name
-          </label>
-          <input
-            id="contact-name"
-            name="name"
-            type="text"
-            required
-            autoComplete="off"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={fieldClass}
-          />
+          <label htmlFor="contact-name" className={labelClass}>Name</label>
+          <input id="contact-name" name="name" type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} />
         </div>
 
         <div className="flex flex-col gap-4">
-          <label htmlFor="contact-mobile" className={labelClass}>
-            Mobile number
-          </label>
-          <input
-            id="contact-mobile"
-            name="mobile"
-            type="tel"
-            inputMode="tel"
-            autoComplete="off"
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value)}
-            className={fieldClass}
-          />
+          <label htmlFor="contact-mobile" className={labelClass}>Mobile number</label>
+          <input id="contact-mobile" name="mobile" type="tel" inputMode="tel" autoComplete="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} className={fieldClass} />
         </div>
       </div>
 
       <div className="flex flex-col gap-4">
-        <label htmlFor="contact-message" className={labelClass}>
-          How can we help?
-        </label>
-        <textarea
-          id="contact-message"
-          name="message"
-          required
-          rows={4}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          className={`${fieldClass} resize-y`}
-        />
+        <label htmlFor="contact-message" className={labelClass}>How can we help your business?</label>
+        <textarea id="contact-message" name="message" required rows={4} value={message} onChange={(e) => setMessage(e.target.value)} className={`${fieldClass} resize-y`} />
       </div>
 
       <div>
         <button
           type="submit"
-          className="inline-flex items-center rounded-md border border-[#2A2D33] bg-black/30 px-5 py-2.5 font-sub text-[15px] font-medium uppercase tracking-widest text-[#ECEDF1] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]"
+          className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#2A2D33] bg-black/30 px-5 py-2 font-sub text-[15px] font-medium uppercase tracking-widest text-[#ECEDF1] backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:border-[#12A2EA] focus-visible:outline-none"
         >
-          Send message
+          <span aria-hidden="true" className="absolute inset-0 h-full w-full -translate-x-full bg-linear-to-r from-[#12A2EA]/0 via-[#12A2EA]/10 to-[#12A2EA]/0 transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
+          <span className="relative z-10">Send message</span>
         </button>
       </div>
     </form>

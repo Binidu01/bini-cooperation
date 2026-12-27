@@ -1,255 +1,147 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Header, Footer } from "../components/navbar";
-import { Reveal, display, sub, metal } from "../components/ui";
+import { Reveal, display, sub } from "../components/ui";
 import { startScroll } from "../lib/scroll";
 
-const intro = {
-  heading: "Bini.js",
-  tagline: "An open-source React framework.",
-  body: "Bini.js is the framework we build and use ourselves. It keeps the tooling light and the developer experience fast, so you can go from an idea to a working app without fighting your setup.",
-  docs: { label: "Read the docs", href: "https://bini.js.org/" },
-  github: { label: "GitHub", href: "https://github.com/Binidu01/bini-cli" },
-};
+const DOCS = "https://bini.js.org/";
+const GITHUB = "https://github.com/Binidu01/bini-cli";
 
-const quickStart = {
-  heading: "Start in a minute.",
-  body: "Run one command to scaffold a new project. The starter gives you a working page to build from.",
-  commands: ["npx create-bini-app@latest"],
-};
+const highlights = [
+  { title: "Fast by default", body: "The dev server starts instantly and rebuilds as you type." },
+  { title: "File-based routing", body: "Create a file and it becomes a route. The route manifest is generated for you." },
+  { title: "Web and desktop", body: "Ship to the browser or to the desktop with Tauri from one React codebase." },
+];
 
-const features = {
-  heading: "What you get",
-  items: [
-    {
-      title: "Fast by default",
-      body: "The dev server starts instantly and rebuilds as you type.",
-    },
-    {
-      title: "File-based routing",
-      body: "Create a file and it becomes a route. Bini.js generates the route manifest for you.",
-    },
-    {
-      title: "Prerendering and SSR",
-      body: "Render pages at build time or on the server, so content loads fast and search engines can read it.",
-    },
-    {
-      title: "Web and desktop",
-      body: "Ship to the browser or to the desktop with Tauri, all from one React codebase.",
-    },
-    {
-      title: "Modern styling",
-      body: "Tailwind CSS v4 works out of the box, and the starters come in a few different styles.",
-    },
-    {
-      title: "Open source",
-      body: "Read the code, report issues, and help decide what we build next.",
-    },
-  ],
-};
+const features = [
+  { title: "Prerendering and SSR", body: "Render at build time or on the server, so pages load fast and can be indexed." },
+  { title: "Layouts and boundaries", body: "Nested layouts with loading, error and 404 boundaries." },
+  { title: "API routes", body: "Build your backend with Hono, inside the same project." },
+  { title: "Modern styling", body: "Tailwind CSS v4 works out of the box, with a few starter styles." },
+  { title: "One-CLI deploys", body: "Zero-config deployment for web, desktop and mobile." },
+  { title: "Open source", body: "Read the code, report issues and help decide what comes next." },
+];
 
-const ecosystem = {
-  heading: "The ecosystem",
-  items: [
-    {
-      name: "create-bini-app",
-      body: "Scaffold a new Bini.js project with routing, API routes, and a deploy script.",
-    },
-    {
-      name: "bini-router",
-      body: "File-based routing, layouts, loading, error and 404 boundaries, MDX pages, and Hono API routes.",
-    },
-    {
-      name: "bini-ssg",
-      body: "Pre-render every route to static HTML at build time, with no export command.",
-    },
-    {
-      name: "bini-server",
-      body: "A secure production server with ETag caching, SPA fallback, and graceful shutdown.",
-    },
-    {
-      name: "bini-env",
-      body: "A Hono-native env system that works on Node, Bun, Deno, Edge, and Workers.",
-    },
-    {
-      name: "bini-overlay",
-      body: "An error overlay and loading badge that animates on HMR and shows the stack trace on error.",
-    },
-    {
-      name: "bini-native",
-      body: "Automatic Tauri wiring that detects web APIs and sets up Rust plugins and manifests.",
-    },
-    {
-      name: "bini-deploy",
-      body: "Zero-config deployment for web, desktop, and mobile from one CLI.",
-    },
-  ],
-};
+const primary = `${sub} inline-flex items-center justify-center rounded-full bg-[#EDEDED] px-6 py-3 text-[16px] font-medium text-black transition-colors hover:bg-[#D8DAE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]`;
+const secondary = `${sub} inline-flex items-center justify-center rounded-full border border-[#2A2D33] bg-[#0A0A0A] px-6 py-3 text-[16px] font-medium text-[#ECEDF1] transition-colors hover:border-[#12A2EA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]`;
+const title = `${display} text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.15] text-balance text-[#F5F5F7]`;
 
-const gradientText =
-  "bg-linear-to-b from-white via-[#D8DAE0] to-[#A3A6B0] bg-clip-text text-transparent";
-
-const outlineButton =
-  "inline-flex items-center rounded-md border border-[#2A2D33] bg-black/30 px-6 py-3 font-sub text-[15px] font-medium uppercase tracking-[0.1em] text-[#ECEDF1] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]";
-
-function Intro() {
+function External({ href, className, children }: { href: string; className: string; children: ReactNode }) {
   return (
-    <section aria-label="Bini.js" className="relative bg-black px-5 pt-40 pb-16 sm:px-8 md:pt-48 md:pb-24">
-      <div className="mx-auto max-w-6xl">
-        <Reveal>
-          <h1
-            className={`${display} text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-[0.01em] ${gradientText}`}
-          >
-            {intro.heading}
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+      {children}
+    </a>
+  );
+}
+
+const B_PATH = "M8.04688 29.9219V24.8047C9.1276 25.4948 10.2734 25.8398 11.4844 25.8398C12.5651 25.8398 13.4245 25.5013 14.0625 24.8242C14.7135 24.1341 15.0391 23.1901 15.0391 21.9922C15.0391 20.4818 14.4596 19.2904 13.3008 18.418C12.1419 17.5326 10.5078 17.0573 8.39844 16.9922V12.6758C9.84375 12.5716 10.9635 12.1289 11.7578 11.3477C12.5651 10.5664 12.9688 9.53125 12.9688 8.24219C12.9688 7.14844 12.6758 6.28906 12.0898 5.66406C11.5169 5.03906 10.7422 4.72656 9.76562 4.72656C7.36979 4.72656 6.17188 6.32161 6.17188 9.51172V30.0781H0V9.58984C0 6.6862 0.891927 4.36198 2.67578 2.61719C4.45964 0.872396 6.9401 0 10.1172 0C12.9427 0 15.1758 0.716146 16.8164 2.14844C18.457 3.56771 19.2773 5.39714 19.2773 7.63672C19.2773 9.22526 18.8086 10.6185 17.8711 11.8164C16.9466 13.0143 15.7487 13.8346 14.2773 14.2773V14.3555C19.0039 15.2539 21.3672 17.8516 21.3672 22.1484C21.3672 24.4922 20.5404 26.4844 18.8867 28.125C17.2461 29.7526 15.0195 30.5664 12.207 30.5664C10.8398 30.5664 9.45312 30.3516 8.04688 29.9219Z";
+
+// outlined B that fades toward the lower right
+function BiniMark({ className }: { className: string }) {
+  return (
+    <svg viewBox="-8 -10 37.4 50.6" role="img" aria-label="Bini.js" className={className}>
+      <defs>
+        <linearGradient id="bini-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="20" y2="33">
+          <stop offset="0" stopColor="#E2E7F8" />
+          <stop offset="0.6" stopColor="#E2E7F8" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#E2E7F8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={B_PATH} fill="none" stroke="url(#bini-fade)" strokeWidth="1.8" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Hero() {
+  return (
+    <section aria-label="Bini.js" className="relative overflow-hidden px-5 pt-28 pb-16 sm:px-8 md:flex md:min-h-svh md:items-center md:pt-20">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-6 md:grid-cols-2">
+        <Reveal className="order-2 flex flex-col items-start md:order-1">
+          <h1 className={`${display} text-[clamp(2.5rem,5vw,4.25rem)] font-semibold leading-none tracking-[-0.04em] text-[#EDEDED]`}>
+            The Bini.js
+            <br />
+            React framework
           </h1>
-        </Reveal>
-        <Reveal delay={120}>
-          <p className={`${sub} ${metal} mt-5 max-w-2xl text-[clamp(1.125rem,1.8vw,1.5rem)] leading-snug tracking-[0.04em]`}>
-            {intro.tagline}
+          <p className={`${sub} mt-7 max-w-md text-[18px] leading-relaxed text-[#A1A1A1]`}>
+            The framework we build and use ourselves, designed to take you from an idea to a working app.
           </p>
-          <p className={`${sub} mt-6 max-w-xl text-[19px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>
-            {intro.body}
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href={intro.docs.href} target="_blank" rel="noopener noreferrer" className={outlineButton}>
-              {intro.docs.label}
-            </a>
-            <a href={intro.github.href} target="_blank" rel="noopener noreferrer" className={outlineButton}>
-              {intro.github.label}
-            </a>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <External href={DOCS} className={primary}>Get started</External>
+            <External href={GITHUB} className={secondary}>View on GitHub</External>
           </div>
         </Reveal>
+
+        <BiniMark className="order-1 mx-auto h-96 w-full md:order-2 md:h-[min(90svh,760px)]" />
       </div>
     </section>
   );
 }
 
-function Command({ text }: { text: string }) {
-  const [bin, ...args] = text.split(" ");
-  return (
-    <>
-      <span className="text-[#ECEDF1]">{bin}</span>
-      {args.map((arg: string, i: number) => {
-        const at = arg.indexOf("@", 1);
-        return (
-          <span key={i}>
-            {" "}
-            <span className="text-[#D8DAE0]">{at === -1 ? arg : arg.slice(0, at)}</span>
-            {at !== -1 && <span className="text-[#1DC4EC]">{arg.slice(at)}</span>}
-          </span>
-        );
-      })}
-    </>
-  );
-}
-
-function Terminal() {
-  return (
-    <div className="overflow-hidden rounded-lg bg-black shadow-[inset_0_0_0_1px_#23262C]">
-      <div className="flex items-center gap-2.5 border-b border-[#23262C] px-4 py-2.5">
-        <span aria-hidden className="font-mono text-[13px] text-[#9A9DA6]">
-          &gt;_
-        </span>
-        <span className={`${sub} text-[15px] tracking-[0.02em] text-[#9A9DA6]`}>Terminal</span>
-      </div>
-
-      <pre className="overflow-x-auto px-4 py-4 font-mono text-[14px] leading-6">
-        {quickStart.commands.map((c) => (
-          <div key={c}>
-            <span aria-hidden className="select-none text-[#A3E635]">
-              ${" "}
-            </span>
-            <Command text={c} />
-          </div>
-        ))}
-      </pre>
-    </div>
-  );
-}
-
-function QuickStart() {
-  return (
-    <section aria-label="Quick start" className="relative bg-black px-5 sm:px-8">
-      <div className="mx-auto grid max-w-6xl gap-10 border-t border-[#15171B] py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center md:gap-16 md:py-24">
-        <Reveal>
-          <h2
-            className={`${display} text-[clamp(1.75rem,4vw,3.25rem)] font-semibold leading-[1.15] tracking-[0.01em] text-balance ${gradientText}`}
-          >
-            {quickStart.heading}
-          </h2>
-          <p className={`${sub} mt-5 max-w-md text-[19px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>
-            {quickStart.body}
-          </p>
-        </Reveal>
-
-        <Reveal delay={120}>
-          <Terminal />
-        </Reveal>
-      </div>
-    </section>
-  );
-}
+const grid = "mt-20 grid gap-x-12 gap-y-20 sm:grid-cols-2 lg:grid-cols-3";
+const bigTitle = `${display} text-[clamp(2.5rem,4.5vw,3.5rem)] font-semibold leading-none tracking-[-0.045em] text-[#EDEDED]`;
 
 function Features() {
   return (
-    <section aria-label="Features" className="relative bg-black px-5 sm:px-8">
-      <div className="mx-auto grid max-w-6xl gap-10 border-t border-[#15171B] py-16 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 md:py-24">
-        <Reveal>
-          <h2
-            className={`${display} text-[clamp(1.75rem,4vw,3.25rem)] font-semibold leading-[1.15] tracking-[0.01em] text-balance md:sticky md:top-32 ${gradientText}`}
-          >
-            {features.heading}
-          </h2>
-        </Reveal>
+    <section aria-label="Features" className="px-5 py-24 sm:px-8 md:py-32">
+      <div className="mx-auto max-w-7xl">
+        <div className="grid items-end gap-6 lg:grid-cols-3 lg:gap-12">
+          <h2 className={bigTitle}>Everything you need to ship</h2>
+          <p className={`${sub} max-w-md text-[18px] leading-7 text-[#A1A1A1]`}>
+            The framework we build and use ourselves, designed to take you from an idea to a working app.
+          </p>
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <External href={GITHUB} className={secondary}>View on GitHub</External>
+            <External href={DOCS} className={primary}>Get started</External>
+          </div>
+        </div>
+        <ul className={grid}>
+          {[...highlights, ...features].map((f) => (
+            <li key={f.title}>
+              <h3 className={`${sub} text-[14px] font-medium text-[#A1A1A1]`}>{f.title}</h3>
+              <p className={`${sub} mt-3 max-w-sm text-[18px] leading-7 text-[#EDEDED]`}>{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-        <Reveal delay={120}>
-          <ul className="divide-y divide-[#15171B] border-y border-[#15171B]">
-            {features.items.map((f) => (
-              <li key={f.title} className="grid gap-2 py-7 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
-                <h3 className={`${display} text-[20px] font-medium leading-snug tracking-[0.01em] text-[#ECEDF1]`}>
-                  {f.title}
-                </h3>
-                <p className={`${sub} text-[17px] leading-relaxed tracking-[0.02em] text-[#9A9DA6]`}>{f.body}</p>
-              </li>
-            ))}
-          </ul>
+const story = [
+  "Developers who choose React often find themselves building more than the product itself. They gather routing, APIs, tooling, and ways to reach other platforms. Piece by piece, the work of creating becomes the work of assembling.",
+  "We believed there had to be another path.",
+  "So we created Bini.js - a React framework that brings routing, backend APIs, modern tooling, and native support for desktop and mobile together in one place. Not as separate pieces to collect, but as a single, steady foundation.",
+  "There is no long setup waiting at the door. No need to gather an entire ecosystem before the first line of code. Just the familiar feeling of React, with more of what you need already waiting inside.",
+];
+
+function Story() {
+  return (
+    <section aria-label="Our story" className="px-5 py-24 sm:px-8 md:py-32">
+      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h2 className={`${bigTitle} text-balance lg:sticky lg:top-28`}>
+            Every great application begins with an idea. <span className="text-[#A1A1A1]">But turning that idea into something real has never been simple.</span>
+          </h2>
+        </div>
+        <Reveal className={`${sub} max-w-xl space-y-6 text-[20px] leading-8 text-[#EDEDED]`}>
+          {story.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
         </Reveal>
       </div>
     </section>
   );
 }
 
-function Ecosystem() {
+function Closing() {
   return (
-    <section aria-label="Ecosystem" className="relative bg-black px-5 pb-32 sm:px-8 md:pb-44">
-      <div className="mx-auto grid max-w-6xl gap-10 border-t border-[#15171B] pt-16 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-16 md:pt-24">
-        <Reveal>
-          <h2
-            className={`${display} text-[clamp(1.75rem,4vw,3.25rem)] font-semibold leading-[1.15] tracking-[0.01em] text-balance md:sticky md:top-32 ${gradientText}`}
-          >
-            {ecosystem.heading}
-          </h2>
-        </Reveal>
-
-        <Reveal delay={120}>
-          <ul className="divide-y divide-[#15171B] border-y border-[#15171B]">
-            {ecosystem.items.map((e) => (
-              <li key={e.name} className="grid gap-2 py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
-                <h3 className={`${display} text-[20px] font-medium leading-snug tracking-[0.01em]`}>
-                  <a
-                    href={`https://bini.js.org/plugins/${e.name}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#ECEDF1] transition-colors duration-300 hover:text-[#1DC4EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12A2EA]"
-                  >
-                    {e.name}
-                  </a>
-                </h3>
-                <p className={`${sub} text-[17px] leading-relaxed tracking-[0.02em] text-[#9A9DA6]`}>{e.body}</p>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </div>
+    <section aria-label="Get started" className="px-5 py-28 text-center sm:px-8 md:py-40">
+      <Reveal className="flex flex-col items-center">
+        <h2 className={title}>Ready to build?</h2>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <External href={DOCS} className={primary}>Read the docs</External>
+          <External href={GITHUB} className={secondary}>GitHub</External>
+        </div>
+      </Reveal>
     </section>
   );
 }
@@ -263,10 +155,10 @@ export default function FrameworkPage() {
   return (
     <main className="min-h-screen bg-black antialiased">
       <Header />
-      <Intro />
-      <QuickStart />
+      <Hero />
+      <Story />
       <Features />
-      <Ecosystem />
+      <Closing />
       <Footer />
     </main>
   );
