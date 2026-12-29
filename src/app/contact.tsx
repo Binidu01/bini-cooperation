@@ -6,7 +6,7 @@ import { startScroll } from "../lib/scroll";
 
 const intro = {
   heading: "Contact us",
-  body: "Tell us about your business and where you want to go. We’ll get back to you.",
+  body: "Need a plan, software or more customers? Tell us about your business and we’ll get back to you.",
 };
 
 const email = "binicooperations@gmail.com";
@@ -18,25 +18,24 @@ const channels = [
   { label: "LinkedIn", value: "Bini Cooperation", href: "https://www.linkedin.com/company/bini-cooperation/", external: true },
 ];
 
+const needs = ["Consult", "Build", "Grow", "Not sure yet"];
+
 const gradientText = "bg-linear-to-b from-white via-[#D8DAE0] to-[#A3A6B0] bg-clip-text text-transparent";
 
-const fieldClass = `${sub} w-full rounded-md border border-[#23262C] bg-white/2 px-4 py-3 text-[17px] tracking-[0.02em] text-[#ECEDF1] placeholder:text-[#6B6E78] transition-colors duration-300 hover:border-[#2A2D33] focus:border-[#12A2EA] focus:outline-none`;
+const fieldClass = `${sub} w-full rounded-md border border-[#23262C] bg-white/2 px-4 py-3 text-[17px] tracking-[0.02em] text-[#ECEDF1] transition-colors duration-300 hover:border-[#2A2D33] focus:border-[#12A2EA] focus:outline-none`;
 
 const labelClass = `${sub} block text-[15px] tracking-[0.03em] text-[#9A9DA6]`;
 
+// the only entrance animation on this page
 function Intro() {
   return (
     <section aria-label="Contact" className="relative bg-black px-5 pt-40 pb-16 sm:px-8 md:pt-48 md:pb-24">
-      <div className="mx-auto max-w-6xl">
-        <Reveal>
-          <h1 className={`${display} max-w-4xl text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-[0.01em] text-balance ${gradientText}`}>
-            {intro.heading}
-          </h1>
-        </Reveal>
-        <Reveal delay={120}>
-          <p className={`${sub} mt-6 max-w-2xl text-[19px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>{intro.body}</p>
-        </Reveal>
-      </div>
+      <Reveal className="mx-auto max-w-6xl">
+        <h1 className={`${display} max-w-4xl text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.08] tracking-[0.01em] text-balance ${gradientText}`}>
+          {intro.heading}
+        </h1>
+        <p className={`${sub} mt-6 max-w-2xl text-[19px] leading-relaxed tracking-[0.03em] text-[#9A9DA6]`}>{intro.body}</p>
+      </Reveal>
     </section>
   );
 }
@@ -63,17 +62,35 @@ function Channels() {
 function ContactForm() {
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
+  const [need, setNeed] = useState("Not sure yet");
   const [message, setMessage] = useState("");
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const subject = `Message from ${name.trim()}`;
+    const subject = `${need}: message from ${name.trim()}`;
     const body = `${message.trim()}\n\n${name.trim()}${mobile.trim() ? `\n${mobile.trim()}` : ""}`;
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-8">
+      <fieldset>
+        <legend className={`${labelClass} mb-4`}>What do you need?</legend>
+        <div className="flex flex-wrap gap-2.5">
+          {needs.map((n) => (
+            <label
+              key={n}
+              className={`${sub} cursor-pointer rounded-full border px-4 py-2 text-[16px] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-[#12A2EA] ${
+                need === n ? "border-[#12A2EA] bg-[#12A2EA]/15 text-white" : "border-[#23262C] text-[#9A9DA6] hover:border-[#2A2D33]"
+              }`}
+            >
+              <input type="radio" name="need" value={n} checked={need === n} onChange={() => setNeed(n)} className="sr-only" />
+              {n}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <div className="grid gap-8 sm:grid-cols-2">
         <div className="flex flex-col gap-4">
           <label htmlFor="contact-name" className={labelClass}>Name</label>
@@ -94,10 +111,9 @@ function ContactForm() {
       <div>
         <button
           type="submit"
-          className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#2A2D33] bg-black/30 px-5 py-2 font-sub text-[15px] font-medium uppercase tracking-widest text-[#ECEDF1] backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#12A2EA] hover:text-white focus-visible:border-[#12A2EA] focus-visible:outline-none"
+          className="inline-flex cursor-pointer rounded-md border border-[#2A2D33] bg-black/30 px-5 py-2 font-sub text-[15px] font-medium uppercase tracking-widest text-[#ECEDF1] transition-colors hover:border-[#12A2EA] hover:text-white focus-visible:border-[#12A2EA] focus-visible:outline-none"
         >
-          <span aria-hidden="true" className="absolute inset-0 h-full w-full -translate-x-full bg-linear-to-r from-[#12A2EA]/0 via-[#12A2EA]/10 to-[#12A2EA]/0 transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-          <span className="relative z-10">Send message</span>
+          Send message
         </button>
       </div>
     </form>
@@ -108,12 +124,8 @@ function Reach() {
   return (
     <section aria-label="Ways to reach us" className="relative bg-black px-5 pb-32 sm:px-8 md:pb-44">
       <div className="mx-auto grid max-w-6xl gap-14 border-t border-[#15171B] pt-16 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-24 md:pt-24">
-        <Reveal>
-          <Channels />
-        </Reveal>
-        <Reveal delay={120}>
-          <ContactForm />
-        </Reveal>
+        <Channels />
+        <ContactForm />
       </div>
     </section>
   );

@@ -43,10 +43,10 @@ export const Header: React.FC = () => {
           className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between"
           aria-label="Primary"
         >
-          <a href="/" className="flex items-center group py-2" aria-label="Bini Cooperations home">
+          <a href="/" className="flex items-center group py-2" aria-label="Bini Cooperation home">
             <img
               src="/logo.svg"
-              alt="Bini Cooperations Logo"
+              alt="Bini Cooperation Logo"
               className="h-10 md:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             />
           </a>
@@ -80,7 +80,7 @@ export const Header: React.FC = () => {
       <div
         id="mobile-nav"
         className={`md:hidden overflow-hidden transition-all duration-300 bg-black ${
-          isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+          isOpen ? 'max-h-96 opacity-100' : 'invisible max-h-0 opacity-0'
         }`}
       >
         <div className="px-6 py-6 flex flex-col gap-4">
@@ -109,20 +109,16 @@ export const Header: React.FC = () => {
 }
 
 const FOOTER_NAV = [
-  { label: 'Home', href: '/' },
-  { label: 'Services', href: '/services' },
-  { label: 'Framework', href: '/framework' },
-  { label: 'About', href: '/about' },
+  ...NAV_LINKS,
   { label: 'Contact', href: '/contact' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/company/bini-cooperation/' },
 ]
 
 const FOOTER_SERVICES = [
-  'Business Consulting',
-  'Marketing Strategy',
-  'Social Media Marketing',
-  'Marketing Campaigns',
-  'Digital Solutions',
+  { label: 'Business Consulting', href: '/services#business-consulting' },
+  { label: 'Software Engineering', href: '/services#software-engineering' },
+  { label: 'Digital Transformation', href: '/services#digital-transformation' },
+  { label: 'Marketing & Growth', href: '/services#marketing-growth' },
 ]
 
 const footerLink = `${display} text-[15px] tracking-[0.03em] text-[#9A9DA6] hover:text-white transition-colors duration-300`
@@ -136,10 +132,10 @@ export const Footer: React.FC = () => {
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
         <div className="col-span-2 md:col-span-1">
           <div className="mb-6 flex items-center">
-            <img src="/logo.svg" alt="Bini Cooperations Logo" className="h-12 w-auto object-contain" />
+            <img src="/logo.svg" alt="Bini Cooperation Logo" className="h-10 md:h-12 w-auto object-contain" />
           </div>
           <p className="text-[#9A9DA6] text-[15px] tracking-[0.03em] max-w-xs leading-relaxed">
-            Consulting, marketing and digital solutions to help your business grow.
+            A software company that also consults and markets, to help your business grow.
           </p>
         </div>
 
@@ -164,9 +160,9 @@ export const Footer: React.FC = () => {
           <div className={footerHeading}>Services</div>
           <ul className="flex flex-col gap-3">
             {FOOTER_SERVICES.map((s) => (
-              <li key={s}>
-                <a href="/services" className={footerLink}>
-                  {s}
+              <li key={s.href}>
+                <a href={s.href} className={footerLink}>
+                  {s.label}
                 </a>
               </li>
             ))}
@@ -207,7 +203,7 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 mt-16 pt-8 border-t border-[#15171B] flex flex-col sm:flex-row justify-between items-center gap-4 text-sm tracking-[0.03em] text-[#6B6E78]">
-        <p>© {year} Bini Cooperations. All rights reserved.</p>
+        <p>© {year} Bini Cooperation. All rights reserved.</p>
       </div>
     </footer>
   )

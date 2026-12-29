@@ -2,18 +2,17 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { pinProgress, onFrame } from "../lib/scroll";
 import { Icon, display, sub } from "./ui";
 
-export type VisualKind = "consulting" | "strategy" | "social" | "advertising" | "digital";
+export type VisualKind = "consulting" | "growth" | "transformation" | "software";
 
 const services = {
   heading: "What we do",
-  intro: "We start by understanding your business. Then we plan the right moves and put you in front of people.",
+  intro: "We’re a software company that also consults and markets. We plan the right moves, build what you need and help customers find you.",
   items: [
-    { kind: "consulting", title: "Business Consulting", body: "We look at how your business works today and help you decide what to improve first." },
-    { kind: "strategy", title: "Marketing Strategy", body: "A clear plan for who to reach, what to say, and where to say it." },
-    { kind: "social", title: "Social Media Marketing", body: "We run your social media so your business stays visible." },
-    { kind: "advertising", title: "Marketing Campaigns", body: "Campaigns planned around your goals to help you reach more customers." },
-    { kind: "digital", title: "Digital Solutions", body: "The digital tools behind your marketing, so you can run your business more simply." },
-  ] as { kind: VisualKind; title: string; body: string }[],
+    { kind: "consulting", id: "business-consulting", title: "Business Consulting", body: "We look at how your business works today and help you decide what to improve first." },
+    { kind: "software", id: "software-engineering", title: "Software Engineering", body: "Websites, business platforms and internal tools built around your needs." },
+    { kind: "transformation", id: "digital-transformation", title: "Digital Transformation", body: "We modernise workflows, automate repetitive work and connect your systems." },
+    { kind: "growth", id: "marketing-growth", title: "Marketing & Growth", body: "Marketing strategy, social media and campaigns planned to help you reach more customers." },
+  ] as { kind: VisualKind; id: string; title: string; body: string }[],
   cta: { label: "View all services", href: "/services" },
 };
 
@@ -47,11 +46,11 @@ const Sheet = ({ title, note, label, takeaway, children }: { title: string; note
   </g>
 );
 
-export function Visual({ kind, id }: { kind: VisualKind; id: string }) {
+export function Visual({ kind }: { kind: VisualKind }) {
   return (
     <svg viewBox="0 0 300 400" className="size-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
       {kind === "consulting" && (
-        <Sheet title="Business review" note="Where to improve first" label="Recommendation" takeaway="Start with customer follow-up">
+        <Sheet title="Business review" note="An example review" label="Recommendation" takeaway="Start with customer follow-up">
           {([["Customer follow-up", "High"], ["Sales process", "High"], ["Online presence", "Medium"], ["Pricing", "Low"]] as const).map(([name, level], n) => (
             <g key={name}>
               <T x={40} y={130 + n * 44} s={11}>{name}</T>
@@ -63,7 +62,7 @@ export function Visual({ kind, id }: { kind: VisualKind; id: string }) {
         </Sheet>
       )}
 
-      {kind === "strategy" && (
+      {kind === "growth" && (
         <Sheet title="Marketing plan" note="An example roadmap" label="Goal" takeaway="More enquiries from the right people">
           {["Month 1", "Month 2", "Month 3"].map((m, n) => (
             <g key={m}>
@@ -80,7 +79,19 @@ export function Visual({ kind, id }: { kind: VisualKind; id: string }) {
         </Sheet>
       )}
 
-      {kind === "digital" && (
+      {kind === "transformation" && (
+        <Sheet title="Enquiry workflow" note="An example of automation" label="Result" takeaway="Less repetitive manual work">
+          <path d="M150 140V258" stroke={BLUE} />
+          {["Enquiry received", "Saved to your records", "Team notified", "Follow-up scheduled"].map((step, n) => (
+            <g key={step}>
+              <R x={66} y={114 + n * 44} w={168} h={28} r={8} f="#16181D" s={LINE} />
+              <T x={150} y={132 + n * 44} s={10} a="middle">{step}</T>
+            </g>
+          ))}
+        </Sheet>
+      )}
+
+      {kind === "software" && (
         <Sheet title="Your website" note="Where customers reach you" label="Result" takeaway="Enquiries in one place">
           <R x={40} y={116} w={220} h={168} r={8} f="#111318" s={LINE} />
           <path d="M40 136H260" stroke={LINE} />
@@ -92,42 +103,6 @@ export function Visual({ kind, id }: { kind: VisualKind; id: string }) {
           <T x={85} y={201} s={9} a="middle">Contact</T>
           {[54, 122, 190].map((x) => (
             <R key={x} x={x} y={224} w={56} h={46} f="#1B1E24" />
-          ))}
-        </Sheet>
-      )}
-
-      {kind === "social" && (
-        <Sheet title="Content calendar" note="This week" label="Aim" takeaway="Stay visible to customers">
-          {([["Mon", "Customer story", "Posted"], ["Wed", "Product tip", "Scheduled"], ["Fri", "Weekend offer", "Draft"]] as const).map(([day, post, state], n) => (
-            <g key={day}>
-              <R x={36} y={112 + n * 58} w={228} h={50} r={9} />
-              <R x={44} y={120 + n * 58} w={34} h={34} f={n === 0 ? "#10263F" : "#22252C"} />
-              <T x={61} y={141 + n * 58} s={10} a="middle" c={n === 0 ? BLUE : WHITE}>{day}</T>
-              <T x={88} y={134 + n * 58} s={11} w={600}>{post}</T>
-              <T x={88} y={150 + n * 58} s={9} c={n === 0 ? BLUE : GREY}>{state}</T>
-            </g>
-          ))}
-        </Sheet>
-      )}
-
-      {kind === "advertising" && (
-        <Sheet title="Campaign report" note="Enquiries over four weeks" label="Next move" takeaway="Put budget behind the best advert">
-          <defs>
-            <linearGradient id={`fill-${id}`} x1="0" y1="0" x2="0" y2="1">
-              <stop stopColor={BLUE} stopOpacity="0.3" />
-              <stop offset="1" stopColor={BLUE} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M40 128H260M40 160H260M40 192H260" stroke={LINE} />
-          <path d="M40 186C70 180 86 164 110 168S150 154 176 146S224 138 260 116V192H40Z" fill={`url(#fill-${id})`} />
-          <path d="M40 186C70 180 86 164 110 168S150 154 176 146S224 138 260 116" fill="none" stroke={BLUE} strokeWidth="2" />
-          <circle cx="260" cy="116" r="3.5" fill={WHITE} />
-          {([["Advert A", 130], ["Advert B", 92], ["Advert C", 56]] as const).map(([name, w], n) => (
-            <g key={name}>
-              <T x={40} y={222 + n * 27} s={10} c={GREY}>{name}</T>
-              <R x={100} y={214 + n * 27} w={160} h={8} r={4} f="#1B1E24" />
-              <R x={100} y={214 + n * 27} w={w} h={8} r={4} f={n === 0 ? BLUE : "#4A4F5A"} />
-            </g>
           ))}
         </Sheet>
       )}
@@ -194,10 +169,10 @@ export function Services() {
         </div>
 
         <div ref={trackRef} className="svc-track">
-          {services.items.map((it, i) => (
-            <article key={it.title} className="svc-card">
+          {services.items.map((it) => (
+            <article key={it.id} id={it.id} className="svc-card">
               <div className="svc-media">
-                <Visual kind={it.kind} id={String(i)} />
+                <Visual kind={it.kind} />
               </div>
               <div className="svc-copy">
                 <h3 className={`${display} text-[14px] font-medium uppercase tracking-widest text-[#ECEDF1]`}>{it.title}</h3>

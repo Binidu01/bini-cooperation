@@ -2,22 +2,23 @@ import React from 'react'
 import './globals.css'
 
 const SITE_URL = 'https://binicooperations.dpdns.org'
+const SITE_NAME = 'Bini Cooperation'
 const TITLE = 'Bini Cooperation'
 const DESCRIPTION =
-  'Bini Cooperation is a business consulting company. We plan your marketing, run your campaigns and build the digital tools to help you grow.'
+  'Bini Cooperation is a software company that also consults and markets. We plan your strategy, build your digital tools and run your campaigns.'
 const KEYWORDS = [
   'Bini Cooperation',
+  'software company Sri Lanka',
+  'software development',
+  'web development',
+  'web applications',
+  'business software',
+  'business automation',
+  'digital transformation',
   'business consulting',
-  'business consultancy',
-  'marketing strategy',
   'social media marketing',
-  'marketing campaigns',
   'digital marketing',
-  'digital solutions',
-  'business growth',
-  'marketing agency',
-  'consulting company Sri Lanka',
-  'marketing Sri Lanka',
+  'marketing campaigns',
   'Binidu Ranasinghe',
 ]
 const OG_IMAGE = `${SITE_URL}/og-image.png`
@@ -26,7 +27,7 @@ const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${SITE_URL}#website`,
-  name: TITLE,
+  name: SITE_NAME,
   url: SITE_URL,
   description: DESCRIPTION,
   inLanguage: 'en',
@@ -36,18 +37,19 @@ const orgJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': `${SITE_URL}#organization`,
-  name: TITLE,
+  name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/logo.svg`,
   description: DESCRIPTION,
   email: 'binicooperations@gmail.com',
   telephone: '+94787296686',
   knowsAbout: [
+    'Software Engineering',
+    'Web Development',
+    'Digital Transformation',
     'Business Consulting',
-    'Marketing Strategy',
     'Social Media Marketing',
-    'Marketing Campaigns',
-    'Digital Solutions',
+    'Marketing Strategy',
   ],
   sameAs: [
     'https://www.linkedin.com/company/bini-cooperation/',
@@ -67,12 +69,12 @@ export const head = {
     // Core
     { name: 'description', content: DESCRIPTION },
     { name: 'keywords', content: KEYWORDS.join(', ') },
-    { name: 'author', content: TITLE },
+    { name: 'author', content: SITE_NAME },
     { name: 'robots', content: 'index, follow, max-image-preview:large' },
 
     // Open Graph
     { property: 'og:type', content: 'website' },
-    { property: 'og:site_name', content: TITLE },
+    { property: 'og:site_name', content: SITE_NAME },
     { property: 'og:url', content: SITE_URL },
     { property: 'og:title', content: TITLE },
     { property: 'og:description', content: DESCRIPTION },

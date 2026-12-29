@@ -3,9 +3,9 @@ import { range, storyProgress, onFrame } from "../lib/scroll";
 import { display } from "./ui";
 
 const SCENES = [
-  "Your business. Big plans.",
+  "Software, strategy and marketing.",
   "First, we understand your business.",
-  "Then we choose the right moves.",
+  "Then we build the tools you need.",
   "We put your business in front of people.",
   "Let’s grow yours.",
 ] as const;
